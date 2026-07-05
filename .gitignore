@@ -1,0 +1,12 @@
+## CONFIG .gitignore
+
+# Diretórios locais
+.terraform/
+custom/MAS/*.cmd
+security/
+
+# Arquivos locais
+.terraform.lock.hcl
+plano*
+terraform.tfstate*
+terraform.tfvars

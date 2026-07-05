@@ -1,0 +1,318 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  AUTOMATED INSTALLATION
+  Arquivo..........: Autounattend.xml
+  Versão...........: 1.0.0
+  Data.............: 01-06-2026
+  Atualização......: 15-06-2026
+  Autor............: Glauber GF (mcnd2)
+
+  Descrição........:
+    - Arquivo de Resposta para Instalação do Windows Server 2022.
+      Ele é usado para automatizar a instalação do sistema operacional, permitindo 
+      que você configure várias opções e parâmetros sem a necessidade de intervenção 
+      manual durante a instalação.
+    - O arquivo de resposta é dividido em várias seções, cada uma correspondendo a 
+      uma fase específica do processo de instalação. As seções mais comuns incluem 
+      "windowsPE", "oobeSystem", "offlineServicing", entre outras. Cada seção contém 
+      componentes que definem as configurações e ações a serem executadas durante 
+      essa fase da instalação.
+    - No exemplo fornecido, as seções "windowsPE" e "oobeSystem" estão configuradas 
+      para definir as opções de idioma, layout de teclado, configuração de partições 
+      de disco, criação de contas de usuário, e execução de comandos personalizados 
+      durante a instalação.
+    - É importante personalizar este arquivo de resposta de acordo com as necessidades 
+      específicas do seu ambiente e requisitos de instalação. Certifique-se de 
+      revisar e ajustar as configurações conforme necessário antes de usar este 
+      arquivo para automatizar a instalação do Windows Server 2022.
+-->
+
+<unattend xmlns="urn:schemas-microsoft-com:unattend"
+          xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
+
+  <!-- CONFIGURAÇÕES WINDOWSPE (Windows Pre-Installation Environment)-->
+  <settings pass="windowsPE">
+    
+    <!-- IDIOMA/TECLADO/LOCALE -->
+    <component name="Microsoft-Windows-International-Core-WinPE"
+               processorArchitecture="amd64"
+               publicKeyToken="31bf3856ad364e35"
+               language="neutral"
+               versionScope="nonSxS">
+
+      <SetupUILanguage>
+        <UILanguage>en-US</UILanguage>
+      </SetupUILanguage>
+
+      <InputLocale>pt-BR</InputLocale>
+      <SystemLocale>pt-BR</SystemLocale>
+      <UILanguage>en-US</UILanguage>
+      <UserLocale>pt-BR</UserLocale>
+
+    </component>
+
+    <!-- DRIVERS VIRTIO -->
+    <component name="Microsoft-Windows-PnpCustomizationsWinPE"
+           processorArchitecture="amd64"
+           publicKeyToken="31bf3856ad364e35"
+           language="neutral"
+           versionScope="nonSxS">
+
+      <DriverPaths>
+    
+        <PathAndCredentials wcm:action="add" wcm:keyValue="1">
+          <Path>D:\VirtIO\vioscsi\2k22\amd64</Path>
+        </PathAndCredentials>
+    
+        <PathAndCredentials wcm:action="add" wcm:keyValue="2">
+          <Path>D:\VirtIO\NetKVM\2k22\amd64</Path>
+        </PathAndCredentials>
+    
+        <PathAndCredentials wcm:action="add" wcm:keyValue="3">
+          <Path>D:\VirtIO\Balloon\2k22\amd64</Path>
+        </PathAndCredentials>
+    
+        <PathAndCredentials wcm:action="add" wcm:keyValue="4">
+          <Path>D:\VirtIO\vioserial\2k22\amd64</Path>
+        </PathAndCredentials>
+    
+      </DriverPaths>
+
+    </component>
+
+    <!--CONFIGURAÇÕES DE INSTALAÇÃO E PARTIÇÕES -->
+    <component name="Microsoft-Windows-Setup"
+               processorArchitecture="amd64"
+               publicKeyToken="31bf3856ad364e35"
+               language="neutral"
+               versionScope="nonSxS">
+
+      <UserData>
+        <AcceptEula>true</AcceptEula>
+      </UserData>
+
+      <!-- CONFIGURAÇÂO DE DISCO -->
+      <DiskConfiguration>
+
+        <Disk wcm:action="add">
+
+          <DiskID>0</DiskID>
+          <WillWipeDisk>true</WillWipeDisk>
+
+          <CreatePartitions>
+
+            <CreatePartition wcm:action="add">
+              <Order>1</Order>
+              <Type>EFI</Type>
+              <Size>100</Size>
+            </CreatePartition>
+
+            <CreatePartition wcm:action="add">
+              <Order>2</Order>
+              <Type>MSR</Type>
+              <Size>16</Size>
+            </CreatePartition>
+
+            <CreatePartition wcm:action="add">
+              <Order>3</Order>
+              <Type>Primary</Type>
+              <Extend>true</Extend>
+            </CreatePartition>
+
+          </CreatePartitions>
+
+          <ModifyPartitions>
+
+            <ModifyPartition wcm:action="add">
+              <Order>1</Order>
+              <PartitionID>1</PartitionID>
+              <Format>FAT32</Format>
+              <Label>System</Label>
+            </ModifyPartition>
+
+            <ModifyPartition wcm:action="add">
+              <Order>2</Order>
+              <PartitionID>3</PartitionID>
+              <Format>NTFS</Format>
+              <Label>Windows</Label>
+              <Letter>C</Letter>
+            </ModifyPartition>
+
+          </ModifyPartitions>
+
+        </Disk>
+
+        <WillShowUI>OnError</WillShowUI>
+
+      </DiskConfiguration>
+
+      <!--IMAGEM DA INSTALAÇÃO -->
+      <ImageInstall>
+
+        <OSImage>
+
+          <InstallFrom>
+            <MetaData wcm:action="add">
+              <Key>/IMAGE/INDEX</Key>
+              <Value>4</Value>
+            </MetaData>
+          </InstallFrom>
+
+          <!-- PARTIÇÃO DE INSTALAÇÃO -->
+          <InstallTo>
+            <DiskID>0</DiskID>
+            <PartitionID>3</PartitionID>
+          </InstallTo>
+
+        </OSImage>
+
+      </ImageInstall>
+
+    </component>
+
+  </settings>
+
+  <!-- SISTEMA OOBE (Out-of-Box Experience) -->
+  <settings pass="oobeSystem">
+    
+    <!-- IDIOMA/TECLADO/LOCALE -->
+    <component name="Microsoft-Windows-International-Core"
+               processorArchitecture="amd64"
+               publicKeyToken="31bf3856ad364e35"
+               language="neutral"
+               versionScope="nonSxS">
+
+      <InputLocale>pt-BR</InputLocale>
+      <SystemLocale>pt-BR</SystemLocale>
+      <UILanguage>en-US</UILanguage>
+      <UserLocale>pt-BR</UserLocale>
+
+    </component>
+
+    <!-- SISTEMA -->
+    <component name="Microsoft-Windows-Shell-Setup"
+               processorArchitecture="amd64"
+               publicKeyToken="31bf3856ad364e35"
+               language="neutral"
+               versionScope="nonSxS">
+
+      <OOBE>
+        <HideEULAPage>true</HideEULAPage>
+        <HideOnlineAccountScreens>true</HideOnlineAccountScreens>
+        <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
+        <ProtectYourPC>3</ProtectYourPC>
+      </OOBE>
+
+      <!-- AUTO LOGON -->  
+      <AutoLogon>
+      
+        <Enabled>true</Enabled>
+      
+        <Username>Administrator</Username>
+      
+        <Password>
+          <Value>Adm123</Value>
+          <PlainText>true</PlainText>
+        </Password>
+      
+        <LogonCount>5</LogonCount>
+      
+      </AutoLogon>
+
+      <!-- CONTAS DE USUÁRIO -->
+      <UserAccounts>
+
+        <AdministratorPassword>
+          <Value>Adm123</Value>
+          <PlainText>true</PlainText>
+        </AdministratorPassword>
+
+        <LocalAccounts>
+
+          <LocalAccount wcm:action="add">
+            <Name>Operador</Name>
+            <DisplayName>Operador</DisplayName>
+            <Group>Administrators</Group>
+
+            <Password>
+              <Value>Opr123</Value>
+              <PlainText>true</PlainText>
+            </Password>
+
+          </LocalAccount>
+
+        </LocalAccounts>
+
+      </UserAccounts>
+
+      <!-- COMANDOS DO PRIMEIRA LOGON -->
+      <FirstLogonCommands>
+
+        <SynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <Description>Create Setup Folder</Description>
+          <CommandLine>cmd /c mkdir C:\Setup</CommandLine>
+        </SynchronousCommand>
+
+        <SynchronousCommand wcm:action="add">
+          <Order>2</Order>
+          <Description>Create Setup\LanguagePack Folder</Description>
+          <CommandLine>cmd /c mkdir C:\Setup\LanguagePack</CommandLine>
+        </SynchronousCommand>
+
+        <SynchronousCommand wcm:action="add">
+          <Order>3</Order>
+          <Description>Create Setup\QemuGuestAgent Folder</Description>
+          <CommandLine>cmd /c mkdir C:\Setup\QemuGuestAgent</CommandLine>
+        </SynchronousCommand>
+
+        <SynchronousCommand wcm:action="add">
+          <Order>4</Order>
+          <Description>Create Setup\MAS Folder</Description>
+          <CommandLine>cmd /c mkdir C:\Setup\MAS</CommandLine>
+        </SynchronousCommand>
+
+        <SynchronousCommand wcm:action="add">
+          <Order>5</Order>
+          <Description>Copy Setup Files Scripts PS1</Description>
+          <CommandLine>cmd /c xcopy /Y D:\Setup\*.ps1 C:\Setup\</CommandLine>
+        </SynchronousCommand>
+
+        <SynchronousCommand wcm:action="add">
+          <Order>6</Order>
+          <Description>Copy Setup File Autounattend XML</Description>
+          <CommandLine>cmd /c copy /Y D:\Setup\Autounattend.xml C:\Setup\</CommandLine>
+        </SynchronousCommand>
+
+        <SynchronousCommand wcm:action="add">
+          <Order>7</Order>
+          <Description>Copy Change and Activate Scripts (MAS)</Description>
+          <CommandLine>cmd /c xcopy /Y D:\Setup\MAS\* C:\Setup\MAS\</CommandLine>
+        </SynchronousCommand>
+
+        <SynchronousCommand wcm:action="add">
+          <Order>8</Order>
+          <Description>Copy QEMU Guest Agent MSI</Description>
+          <CommandLine>cmd /c copy /Y D:\QemuGuestAgent\qemu-ga-x86_64.msi C:\Setup\QemuGuestAgent\</CommandLine>
+        </SynchronousCommand>
+
+        <SynchronousCommand wcm:action="add">
+          <Order>9</Order>
+          <Description>Copy Language Pack Files</Description>
+          <CommandLine>cmd /c xcopy /Y D:\LanguagePack\*.cab C:\Setup\LanguagePack\</CommandLine>
+        </SynchronousCommand>
+
+        <SynchronousCommand wcm:action="add">
+          <Order>10</Order>
+          <Description>Run Deployment Bootstrap</Description>
+          <CommandLine>powershell.exe -ExecutionPolicy Bypass -File C:\Setup\bootstrap.ps1</CommandLine>
+        </SynchronousCommand>
+
+      </FirstLogonCommands>
+
+    </component>
+
+  </settings>
+
+</unattend>

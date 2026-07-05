@@ -1,0 +1,25 @@
+1. Montar a imagem ISO
+
+sudo mount -o loop IMAGEM.iso custom_iso/
+
+2. Executar a customização
+
+3. Gerar a imagem ISO do Windows Server Customizada 
+
+path = ./win2022
+
+xorriso -as mkisofs \
+  -iso-level 3 \
+  -J \
+  -joliet-long \
+  -U \
+  -volid "WS2022AUTO" \
+  -eltorito-boot boot/etfsboot.com \
+  -no-emul-boot \
+  -boot-load-size 8 \
+  -eltorito-catalog boot/boot.cat \
+  -eltorito-alt-boot \
+  -e efi/microsoft/boot/efisys.bin \
+  -no-emul-boot \
+  -o Windows_Server_2022_Auto.iso \
+  win2022
